@@ -37,6 +37,9 @@ jobs:
       - name: Train LARA model
         run: python ai_train.py
 
+      - name: Test LARA generation
+        run: python ai_test_generation.py
+
       - name: Save LARA model
         uses: actions/upload-artifact@v4
         with:
