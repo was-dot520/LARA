@@ -1,1 +1,6 @@
 
+torch
+tokenizers
+flask
+flask-cors
+gunicorn
