@@ -34,7 +34,10 @@ jobs:
       - name: Prepare LARA tokenizer
         run: python ai_prepare.py
 
-      - name: Test JavaScript syntax
+      - name: Train LARA model
+        run: python ai_train.py
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
