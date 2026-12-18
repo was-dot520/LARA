@@ -16,13 +16,6 @@ def prepare():
             f"Не найден файл {TRAINING_FILE}"
         )
 
-    file_size = os.path.getsize(TRAINING_FILE)
-
-    if file_size == 0:
-        raise ValueError(
-            "Файл с обучающими данными пустой"
-        )
-
     with open(
         TRAINING_FILE,
         "r",
@@ -35,28 +28,33 @@ def prepare():
             "Слишком мало обучающего текста"
         )
 
-    print(f"Размер текста: {file_size} байт")
-    print("Создаю токенизатор...")
+    print(f"Размер текста: {os.path.getsize(TRAINING_FILE)} байт")
 
+    print("Создаю токенизатор...")
     tokenizer = LaraTokenizer()
 
     print("Обучаю токенизатор...")
-
     tokenizer.train([TRAINING_FILE])
 
     print("Сохраняю токенизатор...")
-
     tokenizer.save(TOKENIZER_FILE)
 
-    print("Проверяю сохранённый токенизатор...")
+    print("Загружаю сохранённый токенизатор...")
+
+    loaded_tokenizer = LaraTokenizer()
+    loaded_tokenizer.load(TOKENIZER_FILE)
+
+    print("Проверяю токенизатор...")
 
     test_text = "Привет! Я Лара."
-    encoded = tokenizer.encode(test_text)
-    decoded = tokenizer.decode(encoded)
+    encoded = loaded_tokenizer.encode(test_text)
+    decoded = loaded_tokenizer.decode(encoded)
 
     if decoded != test_text:
         raise RuntimeError(
-            "Проверка токенизатора не пройдена"
+            f"Ошибка проверки!\n"
+            f"Ожидалось: {repr(test_text)}\n"
+            f"Получено: {repr(decoded)}"
         )
 
     print("Проверка успешно пройдена!")
