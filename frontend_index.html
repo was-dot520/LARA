@@ -4,25 +4,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#101116">
+    <meta name="description" content="LARA — персональный ИИ-помощник">
+
     <title>LARA — AI Assistant</title>
+
     <link rel="stylesheet" href="frontend_style.css">
 </head>
-<body>
 
+<body>
     <div class="app">
+
         <aside class="sidebar">
             <h2>LARA</h2>
-            <button id="new-chat">+ Новый чат</button>
+
+            <button id="new-chat" type="button">
+                + Новый чат
+            </button>
+
             <div id="chat-list"></div>
         </aside>
 
         <main class="chat">
+
             <header>
                 <h1>Лара</h1>
                 <span>Ваш ИИ-помощник</span>
             </header>
 
-            <section id="messages">
+            <section id="messages" aria-live="polite">
                 <div class="message assistant">
                     Привет! Я Лара. Рада знакомству!
                 </div>
@@ -34,9 +45,15 @@
                     id="message-input"
                     placeholder="Напишите Ларе..."
                     autocomplete="off"
+                    maxlength="4000"
+                    required
                 >
-                <button type="submit">➤</button>
+
+                <button type="submit" aria-label="Отправить сообщение">
+                    ➤
+                </button>
             </form>
+
         </main>
     </div>
 
