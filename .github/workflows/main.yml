@@ -37,6 +37,15 @@ jobs:
       - name: Train LARA model
         run: python ai_train.py
 
+      - name: Save LARA model
+        uses: actions/upload-artifact@v4
+        with:
+          name: lara-model
+          path: |
+            lara_model.pth
+            lara_tokenizer.json
+          retention-days: 30
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
