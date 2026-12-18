@@ -13,9 +13,11 @@ class TextDataset(Dataset):
         for text in texts:
             tokens = tokenizer.encode(text)
 
-            for i in range(0, len(tokens) - seq_len - 1, seq_len):
+            for i in range(0, len(tokens) - seq_len, seq_len):
                 chunk = tokens[i:i + seq_len + 1]
-                self.data.append(chunk)
+
+                if len(chunk) == seq_len + 1:
+                    self.data.append(chunk)
 
     def __len__(self):
         return len(self.data)
@@ -39,6 +41,12 @@ def train():
         texts = [file.read()]
 
     dataset = TextDataset(texts, tokenizer)
+
+    if len(dataset) == 0:
+        raise ValueError(
+            "Недостаточно текста для обучения. "
+            "Нужно минимум 257 токенов."
+        )
 
     loader = DataLoader(
         dataset,
@@ -74,16 +82,26 @@ def train():
             )
 
             loss.backward()
+
+            torch.nn.utils.clip_grad_norm_(
+                model.parameters(), 1.0
+            )
+
             optimizer.step()
 
             total_loss += loss.item()
 
+        average_loss = total_loss / len(loader)
+
         print(
             f"Эпоха {epoch + 1}: "
-            f"ошибка {total_loss / len(loader):.4f}"
+            f"ошибка {average_loss:.4f}"
         )
 
-    torch.save(model.state_dict(), "lara_model.pth")
+    torch.save(
+        model.state_dict(),
+        "lara_model.pth"
+    )
 
 
 if __name__ == "__main__":
