@@ -1,5 +1,4 @@
 
-import json
 from tokenizers import Tokenizer
 from tokenizers.models import BPE
 from tokenizers.trainers import BpeTrainer
@@ -14,6 +13,8 @@ class LaraTokenizer:
 
         self.tokenizer.pre_tokenizer = ByteLevel()
 
+        self.is_trained = False
+
     def train(self, files):
         trainer = BpeTrainer(
             vocab_size=8000,
@@ -26,11 +27,18 @@ class LaraTokenizer:
         )
 
         self.tokenizer.train(files, trainer)
+        self.is_trained = True
 
     def encode(self, text):
+        if not self.is_trained:
+            raise RuntimeError("Токенизатор ещё не обучен")
+
         return self.tokenizer.encode(text).ids
 
     def decode(self, ids):
+        if not self.is_trained:
+            raise RuntimeError("Токенизатор ещё не обучен")
+
         return self.tokenizer.decode(ids)
 
     def save(self, path="lara_tokenizer.json"):
@@ -38,3 +46,4 @@ class LaraTokenizer:
 
     def load(self, path="lara_tokenizer.json"):
         self.tokenizer = Tokenizer.from_file(path)
+        self.is_trained = True
