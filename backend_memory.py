@@ -12,13 +12,18 @@ def load_memory():
 
     try:
         with open(MEMORY_FILE, "r", encoding="utf-8") as file:
-            return json.load(file)
+            data = json.load(file)
+
+        return data if isinstance(data, dict) else {}
+
     except (json.JSONDecodeError, OSError):
         return {}
 
 
 def save_memory(memory):
-    with open(MEMORY_FILE, "w", encoding="utf-8") as file:
+    temporary_file = MEMORY_FILE + ".tmp"
+
+    with open(temporary_file, "w", encoding="utf-8") as file:
         json.dump(
             memory,
             file,
@@ -26,10 +31,14 @@ def save_memory(memory):
             indent=4
         )
 
+    os.replace(temporary_file, MEMORY_FILE)
+
 
 def remember(user_id, key, value):
-    memory = load_memory()
+    if not isinstance(key, str) or not key.strip():
+        return False
 
+    memory = load_memory()
     user_id = str(user_id)
 
     if user_id not in memory:
@@ -38,6 +47,7 @@ def remember(user_id, key, value):
     memory[user_id][key] = value
 
     save_memory(memory)
+    return True
 
 
 def recall(user_id):
