@@ -12,7 +12,10 @@ class LaraTokenizer:
             BPE(unk_token="[UNK]")
         )
 
-        self.tokenizer.pre_tokenizer = ByteLevel()
+        self.tokenizer.pre_tokenizer = ByteLevel(
+            add_prefix_space=False
+        )
+
         self.tokenizer.decoder = ByteLevelDecoder()
 
         self.is_trained = False
