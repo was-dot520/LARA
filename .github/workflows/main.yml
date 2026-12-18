@@ -31,6 +31,9 @@ jobs:
       - name: Check LARA environment
         run: python ai_environment.py
 
+      - name: Prepare LARA tokenizer
+        run: python ai_prepare.py
+
       - name: Test JavaScript syntax
         uses: actions/setup-node@v4
         with:
