@@ -10,15 +10,24 @@ body {
     background: #101116;
     color: #ffffff;
     height: 100vh;
+    height: 100dvh;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    color: white;
+    transition: background 0.2s ease;
 }
 
 .app {
     display: flex;
-    height: 100vh;
+    height: 100%;
 }
 
 .sidebar {
     width: 260px;
+    flex-shrink: 0;
     background: #171820;
     padding: 25px 18px;
     border-right: 1px solid #292a35;
@@ -30,18 +39,16 @@ body {
     margin-bottom: 30px;
 }
 
-button {
-    border: none;
-    cursor: pointer;
-    color: white;
-}
-
 #new-chat {
     width: 100%;
     padding: 13px;
     border-radius: 12px;
     background: #34364a;
     font-size: 14px;
+}
+
+#new-chat:hover {
+    background: #454861;
 }
 
 .chat {
@@ -70,6 +77,8 @@ header span {
     flex: 1;
     overflow-y: auto;
     padding: 25px 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .message {
@@ -78,11 +87,17 @@ header span {
     border-radius: 16px;
     margin-bottom: 15px;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .assistant {
     background: #222431;
     align-self: flex-start;
+}
+
+.user {
+    background: #5558a6;
+    align-self: flex-end;
 }
 
 #message-form {
@@ -101,11 +116,20 @@ header span {
     outline: none;
 }
 
+#message-input:focus {
+    border-color: #777aff;
+}
+
 #message-form button {
     width: 52px;
+    flex-shrink: 0;
     border-radius: 14px;
     background: #5558a6;
     font-size: 20px;
+}
+
+#message-form button:hover {
+    background: #696cd0;
 }
 
 @media (max-width: 600px) {
