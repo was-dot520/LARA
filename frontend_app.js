@@ -6,6 +6,8 @@ const form = document.getElementById("message-form");
 const input = document.getElementById("message-input");
 const newChatButton = document.getElementById("new-chat");
 
+let isSending = false;
+
 function addMessage(text, type) {
     const message = document.createElement("div");
 
@@ -17,9 +19,12 @@ function addMessage(text, type) {
 }
 
 async function sendMessage(text) {
-    addMessage(text, "user");
+    if (isSending) return;
 
-    input.value = "";
+    isSending = true;
+    input.disabled = true;
+
+    addMessage(text, "user");
 
     try {
         const response = await fetch(`${API_URL}/api/chat`, {
@@ -42,11 +47,16 @@ async function sendMessage(text) {
 
     } catch (error) {
         addMessage(
-            "Не удалось связаться с сервером.",
+            "Не удалось связаться с сервером. Попробуйте позже.",
             "assistant"
         );
 
         console.error(error);
+
+    } finally {
+        isSending = false;
+        input.disabled = false;
+        input.focus();
     }
 }
 
@@ -55,12 +65,15 @@ form.addEventListener("submit", (event) => {
 
     const text = input.value.trim();
 
-    if (text) {
+    if (text && !isSending) {
+        input.value = "";
         sendMessage(text);
     }
 });
 
 newChatButton.addEventListener("click", () => {
+    if (isSending) return;
+
     messages.innerHTML = "";
 
     addMessage(
