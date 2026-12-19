@@ -8,8 +8,19 @@ from ai_tokenizer import LaraTokenizer
 MODEL_FILE = "lara_model.pth"
 TOKENIZER_FILE = "lara_tokenizer.json"
 
+MAX_CONTEXT_TOKENS = 96
+MAX_GENERATION_TOKENS = 20
+
 
 def load_model(device):
+    # Уменьшаем нагрузку на процессор Render.
+    torch.set_num_threads(1)
+
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
+
     print("Загружаю токенизатор...")
 
     tokenizer = LaraTokenizer()
@@ -38,6 +49,8 @@ def load_model(device):
     model.to(device)
     model.eval()
 
+    print("LARA готова к диалогу!")
+
     return model, tokenizer
 
 
@@ -54,15 +67,34 @@ def generate(
     if not tokens:
         raise ValueError("Начальный текст пустой")
 
+    # Ограничиваем количество новых токенов.
+    max_new_tokens = max(
+        1,
+        min(
+            int(max_new_tokens),
+            MAX_GENERATION_TOKENS
+        )
+    )
+
+    # Оставляем место для генерации.
+    context_limit = min(
+        MAX_CONTEXT_TOKENS,
+        model.max_seq_len - max_new_tokens
+    )
+
+    context_limit = max(1, context_limit)
+
+    # Берём только последние токены контекста.
+    tokens = tokens[-context_limit:]
+
     input_ids = torch.tensor(
         [tokens],
         dtype=torch.long,
         device=device
     )
 
-    with torch.no_grad():
+    with torch.inference_mode():
         for _ in range(max_new_tokens):
-            input_ids = input_ids[:, -model.max_seq_len:]
 
             logits = model(input_ids)
 
