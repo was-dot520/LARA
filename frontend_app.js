@@ -1,6 +1,4 @@
 
-const API_URL = "http://localhost:10000";
-
 const messages = document.getElementById("messages");
 const form = document.getElementById("message-form");
 const input = document.getElementById("message-input");
@@ -27,7 +25,7 @@ async function sendMessage(text) {
     addMessage(text, "user");
 
     try {
-        const response = await fetch(`${API_URL}/api/chat`, {
+        const response = await fetch("/chat", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -40,14 +38,19 @@ async function sendMessage(text) {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Ошибка сервера");
+            throw new Error(
+                data.error || "Ошибка сервера"
+            );
         }
 
-        addMessage(data.reply, "assistant");
+        addMessage(
+            data.response,
+            "assistant"
+        );
 
     } catch (error) {
         addMessage(
-            "Не удалось связаться с сервером. Попробуйте позже.",
+            "Не удалось связаться с LARA. Попробуйте позже.",
             "assistant"
         );
 
